@@ -1,198 +1,237 @@
 """
-Preset definitions for AI Groepsfoto Generator demo.
+Style preset library — structured atomic cues per preset.
 
-Elke preset heeft:
+Elke preset is een dict met:
 - naam: NL display-naam
-- beschrijving: korte uitleg voor klant
-- prompt_template: prompt voor gpt-image-1 met {num_people} en {custom_notes} placeholders
-- style_keywords: gestructureerde dict met visuele elementen (handig voor prompt-iteratie)
+- description: korte uitleg
+- era: tijdsperiode / aesthetic genre
+- hair_cues: list van haarstyling-cues
+- fashion_cues: list van kleding/accessoires-cues
+- lighting_cues: list van belichtingsstijl-cues
+- texture_cues: list van beeldtextuur-cues
+- backdrop: achtergrond-beschrijving
+- aesthetic_feel: afsluitende "should feel like" zin
 
-Gebruik in generator.py:
-    preset = PRESETS["jaren_80"]
-    prompt = preset["prompt_template"].format(num_people=4, custom_notes="warm avondlicht")
+De compiler in pipeline.py combineert deze met vision-output van portretten
+en eventuele style-references tot een gelaagde master-prompt.
 """
 
 PRESETS = {
-    "jaren_80": {
-        "naam": "Jaren 80 Glamour",
-        "beschrijving": (
-            "Glamoureus jaren-80 studioportret in JCPenney/Olan Mills stijl — "
-            "grote haren, schoudervullingen, neonlicht. Herkenbare gezichten, "
-            "tijdsgeest van toen."
+    "80s_glam": {
+        "naam": "Jaren 80 Glam Studio",
+        "description": (
+            "Glamoureus jaren-80 studioportret — grote haren, neon, denim, "
+            "JCPenney / Sears nostalgie."
         ),
-        "prompt_template": (
-            "A professional late-1980s glamour group portrait photograph of "
-            "{num_people} people from the reference images.\n\n"
-            "PRESERVATION (critical):\n"
-            "Carefully preserve each person's exact facial features — eye shape, "
-            "nose structure, mouth shape, jawline, skin tone, and approximate age — "
-            "from the reference images. Each person must be immediately recognizable "
-            "as themselves to their own family members. Do NOT blend or generalize "
-            "faces; each face stays distinct and identifiable.\n\n"
-            "STYLE:\n"
-            "- Era: late 1980s glamour studio portrait, JCPenney / Sears / Olan Mills "
-            "family-portrait aesthetic\n"
-            "- Hair: big voluminous teased styles, perms, side ponytails, mullets, "
-            "hairspray-set volume, appropriate to each person's gender and age\n"
-            "- Clothing: bold shoulder pads, oversized blazers, acid-wash denim, "
-            "leather jackets, neon-accent sweaters, pastel knits, chunky statement "
-            "jewelry, large hoop or geometric earrings\n"
-            "- Makeup (where appropriate): bold blush, blue or pink eyeshadow, "
-            "glossy lips\n"
-            "- Background: classic studio portrait backdrop — soft peach/teal/grey "
-            "gradient, or laser-grid neon backdrop\n"
-            "- Lighting: soft warm key light with subtle rim lighting, slight glow "
-            "and bloom for nostalgic 'mall studio' softness\n\n"
-            "COMPOSITION:\n"
-            "Natural group arrangement, shoulders overlapping, all subjects looking "
-            "toward camera with relaxed posed smiles. Consistent lighting and color "
-            "grading across all faces. One single coherent scene — NOT a collage or "
-            "multi-panel layout.\n\n"
-            "QUALITY:\n"
-            "High-resolution, sharp focus on faces, subtle nostalgic film grain, "
-            "warm saturated 1980s color palette.\n\n"
-            "ADDITIONAL NOTES: {custom_notes}"
+        "era": "an authentic late 1980s glam studio group portrait",
+        "hair_cues": [
+            "exaggerated teased volumous hairstyles",
+            "mullets on male subjects",
+            "perms and big curls on female subjects",
+            "hairspray-set body and lift, slightly wild texture",
+        ],
+        "fashion_cues": [
+            "retro acid-washed denim jackets",
+            "leopard print fabric accents",
+            "neon-color earrings and accessories",
+            "leather and mesh layered pieces",
+            "chunky statement jewelry, large hoop earrings, triangle geometric earrings",
+            "shoulder pads and bold blazers where appropriate",
+            "gold chain necklaces",
+        ],
+        "lighting_cues": [
+            "warm tungsten studio lighting with soft diffusion",
+            "subtle rim lighting on hair",
+            "JCPenney mall-studio softness with slight bloom",
+            "even key light, minimal harsh shadows on faces",
+        ],
+        "texture_cues": [
+            "subtle analog film grain",
+            "soft focus diffusion characteristic of late-80s studio photography",
+            "warm saturated color palette with amber and brown tones",
+        ],
+        "backdrop": (
+            "classic warm brown gradient portrait studio backdrop with "
+            "subtle mottled texture"
         ),
-        "style_keywords": {
-            "kleding": "shoulder pads, oversized blazers, acid-wash denim, leather jackets, neon sweaters, chunky jewelry",
-            "haar": "big teased hair, perms, side ponytails, mullets, hairspray volume",
-            "setting": "studio backdrop with peach/teal gradient or laser-grid neon",
-            "lighting": "soft warm key light with rim lighting, glow and bloom",
-            "sfeer": "JCPenney mall-studio glamour, posed and saturated",
-        },
+        "aesthetic_feel": (
+            "a late 1980s portrait studio session photographed on analog film, "
+            "evoking JCPenney / Sears / Olan Mills family-portrait nostalgia"
+        ),
     },
 
-    "royal_portrait": {
-        "naam": "Koninklijk Portret",
-        "beschrijving": (
-            "Klassiek olieverf-groepsportret in de stijl van 17e/18e eeuwse "
-            "Europese hofschilders. Koninklijke gewaden, dramatische belichting. "
-            "Gezichten blijven herkenbaar, geschilderd in Old Master techniek."
+    "royal_oil": {
+        "naam": "Koninklijk Olieverf Portret",
+        "description": (
+            "Klassiek olieverf-groepsportret in stijl 17e-18e eeuwse hofschilders."
         ),
-        "prompt_template": (
-            "A classical European royal oil painting group portrait of {num_people} "
-            "people from the reference images, in the style of 17th–18th century "
-            "court painters such as Velázquez, Van Dyck, and Gainsborough.\n\n"
-            "PRESERVATION (critical):\n"
-            "Each person's exact facial features (eye shape, nose, mouth, jawline, "
-            "skin tone, hair color, approximate age) must be preserved from the "
-            "reference images. Render them in the painterly oil-on-canvas style, "
-            "BUT each subject must remain immediately recognizable to their own "
-            "family. Do NOT blend, idealize, or generalize faces. The painted "
-            "treatment applies to medium and clothing, not to facial identity.\n\n"
-            "STYLE:\n"
-            "- Medium: oil paint on canvas, visible brushwork, classical Old Master "
-            "technique, fine glazing on faces\n"
-            "- Clothing: full royal regalia — velvet robes, ermine-trimmed cloaks, "
-            "brocade gowns with embroidery, ruffled lace collars, embroidered "
-            "waistcoats, silk breeches, fine gloves\n"
-            "- Accessories: tasteful crowns or coronets where appropriate, jeweled "
-            "necklaces, ceremonial sashes, royal orders and medals, an ornate fan "
-            "or scepter as a prop\n"
-            "- Background: palace interior — heavy draped curtains in deep red and "
-            "gold, marble columns, distant landscape through an arched window\n"
-            "- Lighting: dramatic chiaroscuro, single warm light source from upper "
-            "left, deep velvet shadows, golden glow on faces and fabrics\n"
-            "- Color palette: deep burgundy, royal blue, gold, ivory, forest green\n\n"
-            "COMPOSITION:\n"
-            "Formal dignified group arrangement — taller figures slightly behind, "
-            "hands resting on shoulders or holding props. Subjects look toward "
-            "viewer with composed regal expressions. Single unified painting, "
-            "NOT a collage.\n\n"
-            "QUALITY:\n"
-            "Museum-grade oil portrait, fine brushwork visible on close inspection, "
-            "rich texture in velvet and brocade, photorealistic recognizable faces "
-            "rendered in painterly Old Master style.\n\n"
-            "ADDITIONAL NOTES: {custom_notes}"
+        "era": "a 17th-18th century European royal oil group portrait painting",
+        "hair_cues": [
+            "period-appropriate elaborate styling",
+            "powdered wigs OR natural curled styles depending on subject's era fit",
+        ],
+        "fashion_cues": [
+            "velvet robes in deep burgundy and royal blue",
+            "ermine-trimmed cloaks with white-and-black fur detail",
+            "brocade gowns with elaborate gold embroidery",
+            "ruffled lace collars and cuffs",
+            "embroidered silk waistcoats with mother-of-pearl buttons",
+            "ceremonial sashes and royal orders/medals",
+            "fine kid leather gloves",
+        ],
+        "lighting_cues": [
+            "dramatic chiaroscuro from single warm light source upper-left",
+            "deep velvet shadows in background",
+            "golden glow on faces and rich fabrics",
+        ],
+        "texture_cues": [
+            "visible oil brushwork on canvas",
+            "fine glazing on faces with photorealistic feature retention",
+            "rich impasto paint texture on garments",
+            "subtle craquelure aging",
+        ],
+        "backdrop": (
+            "palace interior — heavy draped curtains in deep red and gold, "
+            "marble columns, distant arched window with landscape view"
         ),
-        "style_keywords": {
-            "kleding": "velvet robes, ermine cloaks, brocade gowns, ruffled lace collars, embroidered waistcoats",
-            "accessoires": "crowns/coronets, jeweled necklaces, sashes, royal orders, ornate fan or scepter",
-            "setting": "palace interior, draped red-and-gold curtains, marble columns, arched window",
-            "lighting": "dramatic chiaroscuro, single warm light from upper left, deep shadows",
-            "sfeer": "Old Master oil painting, dignified, regal",
-        },
+        "aesthetic_feel": (
+            "a museum-grade Old Master oil portrait in the style of Velázquez, "
+            "Van Dyck, and Gainsborough — faces remain photorealistically "
+            "recognizable despite the painterly medium"
+        ),
     },
 
     "space_crew": {
         "naam": "Ruimteschip Bemanning",
-        "beschrijving": (
-            "Cinematisch sci-fi bemanningsportret op een interstellair ruimteschip. "
-            "Bijpassende uniformen, futuristische brug. Helmen af — gezichten blijven "
-            "volledig herkenbaar."
+        "description": "Cinematisch sci-fi bemanningsportret op een interstellair ruimteschip.",
+        "era": "a cinematic near-future sci-fi crew group portrait",
+        "hair_cues": [],
+        "fashion_cues": [
+            "matching fitted technical-fabric crew jumpsuits OR military-style jackets",
+            "shoulder rank insignia and ship-emblem patches",
+            "utility harnesses with holstered tools",
+            "navy blue / charcoal / deep red uniforms with metallic silver-or-gold accents",
+            "high tactical boots visible at shins",
+        ],
+        "lighting_cues": [
+            "cool blue-white key lighting from above",
+            "accent fill from holographic displays",
+            "subtle cyan and orange rim lighting (Mass Effect / Star Trek aesthetic)",
+        ],
+        "texture_cues": [
+            "slight atmospheric haze",
+            "soft lens flares from glowing screens",
+            "cinematic shallow depth of field on background tech",
+        ],
+        "backdrop": (
+            "futuristic spaceship bridge or hangar — visible control panels with "
+            "glowing holographic readouts, viewport showing nebula and stars, "
+            "exposed engineering bulkheads"
         ),
-        "prompt_template": (
-            "A cinematic sci-fi crew portrait photograph of {num_people} people "
-            "from the reference images, posed as the crew of an interstellar "
-            "spaceship.\n\n"
-            "PRESERVATION (critical):\n"
-            "Each person's exact facial features (eye shape, nose, mouth, jawline, "
-            "skin tone, hair texture and color, approximate age) must be preserved "
-            "from the reference images. They must remain immediately recognizable. "
-            "HELMETS AND VISORS MUST BE OFF OR OPEN — full unobstructed faces are "
-            "required. Do NOT stylize, blend, or generalize faces. Helmets, if shown "
-            "at all, are tucked under an arm or set on equipment beside the subject.\n\n"
-            "STYLE:\n"
-            "- Setting: futuristic spaceship bridge or hangar — control panels with "
-            "glowing holographic readouts, viewport showing nebula and stars, exposed "
-            "engineering bulkheads with cables and rivets\n"
-            "- Clothing: matching crew uniforms — fitted technical-fabric jumpsuits "
-            "or military-style jackets with shoulder rank insignia, utility harnesses, "
-            "high boots; or partial space suits with helmets removed\n"
-            "- Color scheme: navy blue, charcoal, or deep red uniforms with metallic "
-            "silver or gold accents\n"
-            "- Lighting: cool blue-white key lighting from above, accent fill from "
-            "holographic displays, subtle cyan and orange rim lighting (Star Trek / "
-            "Mass Effect / The Expanse aesthetic)\n"
-            "- Atmosphere: slight atmospheric haze, soft lens flares from glowing "
-            "screens, shallow depth of field defocusing background tech\n\n"
-            "COMPOSITION:\n"
-            "Heroic crew lineup — slight low-angle hero shot, confident expressions "
-            "ranging from determined to warmly friendly, natural overlapping "
-            "arrangement, hands resting on equipment or holstered tools. Single "
-            "unified scene, NOT a collage.\n\n"
-            "QUALITY:\n"
-            "Cinematic photorealistic 4K, razor-sharp focus on faces, shallow depth "
-            "of field, vibrant colored lighting reflections, subtle film-grain "
-            "texture.\n\n"
-            "ADDITIONAL NOTES: {custom_notes}"
+        "aesthetic_feel": (
+            "a Star Trek / Mass Effect / The Expanse heroic crew portrait. "
+            "CRITICAL: helmets and visors are OFF or tucked under-arm — every "
+            "face is fully visible and recognizable"
         ),
-        "style_keywords": {
-            "kleding": "matching crew jumpsuits or jackets with rank insignia, utility harnesses, high boots",
-            "setting": "spaceship bridge or hangar with holographic panels, nebula viewport, engineering bulkheads",
-            "lighting": "cool blue-white key, holographic accent fill, cyan/orange rim lighting",
-            "sfeer": "Star Trek / Mass Effect / The Expanse heroic crew shot",
-            "kritiek": "helmets off or removed — full faces always visible",
-        },
+    },
+
+    "renaissance": {
+        "naam": "Renaissance Schilderij",
+        "description": "Renaissance schilderij in stijl Botticelli / Da Vinci / Raphael.",
+        "era": "an Italian Renaissance group portrait painting in the style of the 15th-16th century",
+        "hair_cues": [
+            "period-appropriate styles with ribbons, pearls, or simple parted center",
+        ],
+        "fashion_cues": [
+            "richly embroidered velvet doublets and gowns",
+            "puffed sleeves with slashed decoration revealing white fabric beneath",
+            "linen chemise visible at neckline",
+            "gold chains and pendants with religious medallions",
+            "simple cap or beret on male subjects",
+        ],
+        "lighting_cues": [
+            "soft directional natural light, as if from a window",
+            "subtle sfumato modeling on faces (soft transitions, no hard edges)",
+            "warm overall tone with cool shadow accents",
+        ],
+        "texture_cues": [
+            "egg tempera or oil paint texture on aged canvas",
+            "fine cracquelure aging on surface",
+            "delicate brushwork detail in fabrics",
+        ],
+        "backdrop": (
+            "softly painted distant landscape with rolling hills and a winding river, "
+            "OR classical architectural interior with columns"
+        ),
+        "aesthetic_feel": (
+            "a Renaissance master oil painting (Botticelli, Leonardo, Raphael) "
+            "with characteristic sfumato and warm tonality — faces remain "
+            "photorealistically recognizable"
+        ),
+    },
+
+    "vogue_editorial": {
+        "naam": "Vogue Editorial",
+        "description": "High-fashion editorial portretfotografie, magazine-cover kwaliteit.",
+        "era": "a contemporary Vogue-style editorial fashion group portrait photograph",
+        "hair_cues": [
+            "high-fashion sleek or sculpted hairstyles",
+            "either pulled-back severity or controlled tousled volume",
+        ],
+        "fashion_cues": [
+            "designer haute couture pieces",
+            "monochromatic palette OR single bold statement color",
+            "minimalist but striking accessories",
+            "tailored silhouettes",
+        ],
+        "lighting_cues": [
+            "controlled studio lighting with sharp shadows",
+            "single key light for dramatic facial modeling",
+            "minimal fill, dramatic falloff to shadow",
+        ],
+        "texture_cues": [
+            "crisp medium-format digital clarity",
+            "rich color depth",
+            "smooth high-end skin retouching characteristic of fashion editorial",
+        ],
+        "backdrop": (
+            "seamless paper backdrop in neutral grey or rich saturated single color"
+        ),
+        "aesthetic_feel": (
+            "a Vogue editorial fashion shoot — confident composition, "
+            "magazine-cover sharpness, designer presence"
+        ),
+    },
+
+    "vintage_hollywood": {
+        "naam": "Vintage Hollywood",
+        "description": "Klassiek zwart-wit Hollywood studio glamour portret jaren 40-50.",
+        "era": "a classic 1940s-1950s Hollywood studio group portrait",
+        "hair_cues": [
+            "victory rolls, finger waves, or sleek pompadours",
+            "period-correct sculpted styling",
+        ],
+        "fashion_cues": [
+            "tailored suits with wide lapels for male subjects",
+            "elegant evening gowns or fitted dresses for female subjects",
+            "fur stoles, pearl necklaces, satin gloves",
+            "bow ties and pocket squares",
+        ],
+        "lighting_cues": [
+            "classic three-point Hollywood lighting",
+            "strong key light with dramatic shadow",
+            "subtle hair light separating subject from background",
+            "Rembrandt lighting on faces",
+        ],
+        "texture_cues": [
+            "high-contrast black-and-white silver gelatin print quality",
+            "deep blacks and bright whites with rich mid-tones",
+            "subtle film grain of large-format film",
+        ],
+        "backdrop": "soft black gradient backdrop or art-deco motif",
+        "aesthetic_feel": (
+            "a classic black-and-white Hollywood studio portrait by photographers "
+            "like George Hurrell — dramatic, glamorous, and timeless"
+        ),
     },
 }
-
-
-def get_preset(name: str) -> dict:
-    """Haal een preset op met duidelijke error als naam niet bestaat."""
-    if name not in PRESETS:
-        beschikbaar = ", ".join(PRESETS.keys())
-        raise ValueError(
-            f"Onbekende preset: '{name}'. Beschikbare presets: {beschikbaar}"
-        )
-    return PRESETS[name]
-
-
-def build_prompt(preset_name: str, num_people: int, custom_notes: str = "") -> str:
-    """Bouw de uiteindelijke prompt door placeholders in te vullen."""
-    preset = get_preset(preset_name)
-    notes = custom_notes.strip() if custom_notes else "(none)"
-    return preset["prompt_template"].format(num_people=num_people, custom_notes=notes)
-
-
-if __name__ == "__main__":
-    # Snelle smoke-test: print alle presets ter controle
-    for key, preset in PRESETS.items():
-        print(f"\n{'=' * 60}")
-        print(f"PRESET: {key} — {preset['naam']}")
-        print(f"{'=' * 60}")
-        print(f"Beschrijving: {preset['beschrijving']}\n")
-        print("--- VOORBEELD-PROMPT (4 personen, geen notes) ---")
-        print(build_prompt(key, num_people=4))
-        woorden = len(build_prompt(key, num_people=4).split())
-        print(f"\n[Aantal woorden in prompt: {woorden}]")
