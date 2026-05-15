@@ -100,6 +100,10 @@ def main():
                         help="Face preservation via masked editing. Detecteert gezichten "
                              "in input, maskt ze als preserved, edit alleen achtergrond/"
                              "kleding/haar. Vereist exact 1 portret-foto + --face-mode none.")
+    parser.add_argument("--no-composite", action="store_true",
+                        help="Skip post-processing compositing van originele face-pixels op "
+                             "de output (alleen relevant bij --use-mask). Default: aan voor "
+                             "pixel-perfect identity.")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print de compiled prompt, geen API-call")
     args = parser.parse_args()
@@ -275,10 +279,27 @@ def main():
         usage=result["usage"],
     )
 
+    # Post-processing: composite originele face-pixels op output voor pixel-perfect identity
+    composited_paths = []
+    if args.use_mask and not args.no_composite:
+        print(f"\n[6/5] Compositing originele face-pixels op output(s)...")
+        from face_composite import composite_original_faces
+        # original_portraits[0] is na resize de pixel-aligned input
+        input_for_composite = original_portraits[0]
+        for raw_out in saved["output_paths"]:
+            composited = composite_original_faces(
+                output_image_path=raw_out,
+                original_input_path=input_for_composite,
+            )
+            composited_paths.append(str(composited))
+            print(f"      {composited.name}")
+
     print(f"\n--- Done ---")
     print(f"Output dir: {saved['output_dir']}")
     for p in saved["output_paths"]:
-        print(f"  - {p}")
+        print(f"  - {p}   (raw API output)")
+    for p in composited_paths:
+        print(f"  - {p}   (face-composited, pixel-perfect identity)")
     print(f"Cost: ${saved['cost_usd']:.4f}")
 
 
