@@ -87,6 +87,19 @@ def main():
                         help="Aantal variaties te genereren (1-4)")
     parser.add_argument("--no-analysis", action="store_true",
                         help="Skip vision analysis (debug / quick test)")
+    parser.add_argument("--face-mode", default="separate",
+                        choices=["separate", "together", "none"],
+                        help="Face preprocessing: 'separate' (default — split multi-face "
+                             "photos in individuele crops, beste identity), 'together' "
+                             "(crop alle faces samen, behoud groep), 'none' (geen crop)")
+    parser.add_argument("--send-style-refs", action="store_true",
+                        help="Stuur style-ref images óók naar gpt-image-1 (niet alleen "
+                             "vision-tekst). Risico: personen uit style-ref kunnen in "
+                             "de output verschijnen. Default: uit.")
+    parser.add_argument("--use-mask", action="store_true",
+                        help="Face preservation via masked editing. Detecteert gezichten "
+                             "in input, maskt ze als preserved, edit alleen achtergrond/"
+                             "kleding/haar. Vereist exact 1 portret-foto + --face-mode none.")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print de compiled prompt, geen API-call")
     args = parser.parse_args()
@@ -97,13 +110,17 @@ def main():
         sys.exit("FOUT: niet beide --preset en --custom tegelijk")
     if args.n < 1 or args.n > 4:
         sys.exit("FOUT: --n moet tussen 1 en 4 zijn")
+    if args.use_mask and args.face_mode == "separate":
+        sys.exit("FOUT: --use-mask is incompatibel met --face-mode separate. "
+                 "Gebruik --face-mode none bij masked editing.")
 
-    portraits = collect_portraits(args)
+    original_portraits = collect_portraits(args)
+    portraits = original_portraits  # may be replaced by cropped versions below
     num_input_photos = len(portraits)
     style_refs: list[tuple[str, str]] = [tuple(s) for s in (args.style_ref or [])]
 
     # Validate paths exist
-    for p in portraits:
+    for p in original_portraits:
         if not Path(p).is_file():
             sys.exit(f"FOUT: portretbestand niet gevonden: {p}")
     for path, _ in style_refs:
@@ -115,6 +132,44 @@ def main():
         sys.exit(f"FOUT: {total_imgs} totaal referenties (gpt-image-1 max = 16)")
 
     preset = PRESETS.get(args.preset) if args.preset else None
+
+    # Face mask voor preservation (alleen bij --use-mask + 1 portret)
+    mask_path = None
+    if args.use_mask and not args.dry_run:
+        if len(original_portraits) != 1:
+            sys.exit(f"FOUT: --use-mask vereist exact 1 portret "
+                     f"(je gaf er {len(original_portraits)})")
+        from face_mask import create_face_preservation_mask, resize_to_output_dimensions
+
+        # 1. Resize input naar output-dimensies (pixel-perfect mask-alignment)
+        print(f"[mask] Input resizen naar {args.size} voor pixel-perfect alignment...")
+        resized_input = resize_to_output_dimensions(original_portraits[0], args.size)
+        original_portraits = [str(resized_input)]
+        portraits = original_portraits
+        print(f"[mask] Resized input: {resized_input}")
+
+        # 2. Mask genereren op resized versie (zelfde dimensies)
+        print(f"[mask] Face preservation mask genereren...")
+        mp, n_faces = create_face_preservation_mask(str(resized_input))
+        if n_faces == 0:
+            sys.exit("FOUT: geen gezichten gedetecteerd in input — masking niet mogelijk")
+        mask_path = str(mp)
+        print(f"[mask] {n_faces} gezicht(en) gemaskeerd in {mp}")
+
+    # Face-crop preprocessing
+    do_crop = args.face_mode != "none" and not args.dry_run
+    if do_crop:
+        print(f"[0/5] Face preprocessing (mode='{args.face_mode}') op "
+              f"{num_input_photos} portret(ten)...")
+        from face_crop import prepare_portraits
+        cropped = prepare_portraits(original_portraits, mode=args.face_mode)
+        portraits = [str(cp) for cp, _ in cropped]
+        for cp, n in cropped:
+            print(f"      -> {cp.name} ({n} face(s))")
+        if args.face_mode == "separate" and len(portraits) > len(original_portraits):
+            print(f"      ({len(original_portraits)} input photo(s) -> "
+                  f"{len(portraits)} individual face crops)")
+        num_input_photos = len(portraits)  # for prompt counting
 
     print(f"[1/5] Inputs:")
     print(f"      {num_input_photos} portrait photo(s): "
@@ -172,6 +227,7 @@ def main():
         portrait_analyses=portrait_analyses,
         style_analyses=style_analyses,
         style_refs=style_refs,
+        style_refs_in_api=args.send_style_refs,
     )
     print(f"      Total people in output: {total_people} "
           f"(across {num_input_photos} input photo(s))")
@@ -195,6 +251,8 @@ def main():
             size=args.size,
             input_fidelity=args.input_fidelity,
             n=args.n,
+            send_style_refs_to_api=args.send_style_refs,
+            mask_path=mask_path,
         )
     except OpenAIError as e:
         sys.exit(f"FOUT bij API-aanroep: {e}")
@@ -202,6 +260,7 @@ def main():
     saved = save_result(
         images=result["images"],
         portrait_paths=portraits,
+        original_portrait_paths=original_portraits if do_crop else None,
         style_ref_paths=[p for p, _ in style_refs],
         preset_name=args.preset,
         preset=preset,
