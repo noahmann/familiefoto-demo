@@ -1,0 +1,38 @@
+# Secrets
+.env
+
+# Generated output (te groot/te veel om te committen)
+results/
+
+# Temp folders (gecropte faces + session uploads)
+_uploads/
+
+# Test foto's met echte gezichten — privacy (AVG bijzondere persoonsgegevens)
+# Folder-structuur (incl .gitkeep) blijft wel in git, alleen de foto's eruit.
+test-foto-sets/**/*.jpg
+test-foto-sets/**/*.jpeg
+test-foto-sets/**/*.png
+test-foto-sets/**/*.webp
+
+# Template foto's (mogelijk auteursrechtelijk + identificeerbaar)
+templates/*.jpg
+templates/*.jpeg
+templates/*.png
+templates/*.webp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

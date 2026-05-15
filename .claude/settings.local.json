@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($path = \"C:\\\\FamiliefotoDemo\\\\test-foto-sets\\\\algemeen\"; Test-Path $path; if \\(Test-Path $path\\) { \\(Get-ChildItem $path -File | Measure-Object\\).Count })",
+      "PowerShell(Get-ChildItem \"C:\\\\FamiliefotoDemo\\\\test-foto-sets\\\\algemeen\" -File | ForEach-Object { \"$\\($_.Name\\)\" })"
+    ]
+  }
+}
